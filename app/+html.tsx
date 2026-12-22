@@ -8,6 +8,7 @@ export default function Html({children}: PropsWithChildren) {
     <meta name="theme-color" content="#f7f6fb"/>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <link rel="manifest" href="./manifest.webmanifest"/>
-    <ScrollViewStyleReset/>
+    <link rel="apple-touch-icon" href="./icone.png"/><ScrollViewStyleReset/>
   </head><body>{children}</body></html>
 }
+
