@@ -71,7 +71,7 @@ export default function Studio(){
         if(navigator.share) await navigator.share({text:body})
         else {await navigator.clipboard.writeText(body);tell('Texto copiado.')}
       }else await Share.share({message:body})
-    }catch(e){if((e as Error).name!=='AbortError') tell('N�o foi poss�vel compartilhar. Selecione o texto para copiar.')}
+    }catch(e){if((e as Error).name!=='AbortError') tell('N�o foi poss�vel compartilhar. Selecione o texto para copiar.')}
   }
   function action(label:string,run:()=>void,off=false,primary=false){
     return <Pressable accessibilityRole="button" disabled={off||busy} onPress={run}
@@ -97,7 +97,7 @@ export default function Studio(){
           {action(day?displayDay(day):'Planejar data',()=>{showPicker(!picker);ask(false)},failed)}
           {action('Compartilhar',()=>void share(),!body.trim())}
         </View>
-        {picker&&<><Text style={s.note}>A data organiza o calend�rio local. O envio � manual.</Text>
+        {picker&&<><Text style={s.note}>A data organiza o calend�rio local. O envio � manual.</Text>
           <Calendar value={day} dates={dates} onChange={v=>{setDay(v);showPicker(false);tell('')}}/></>}
         <Text accessibilityLiveRegion="polite" style={s.note}>{notice||(dirty?'Alterações ainda não salvas.':'')}</Text>
         {failed&&action('Tentar novamente',()=>void load())}
@@ -106,7 +106,13 @@ export default function Studio(){
           {active&&!dirty&&action(confirm?'Confirmar exclusão':'Excluir',()=>confirm?void persist(true):ask(true))}
           {confirm&&action('Cancelar',()=>ask(false))}
         </View>
-        <Text style={s.section}>Rascunhos · {items.length}</Text>
+        <View style={s.row}><Text style={s.section}>Rascunhos · {visible.length}</Text>
+          {action('Calendário',()=>showAgenda(!agenda))}</View>
+        {agenda&&<Calendar value={filter} dates={dates} onChange={v=>{filterBy(v);showAgenda(false)}}/>}
+        {filter&&action(displayDay(filter)+' · Limpar filtro',()=>filterBy(''))}
+        {items.length>0&&<TextInput accessibilityLabel="Buscar rascunhos" placeholder="Buscar por palavra" value={search}
+          onChangeText={find} style={[s.card,{color:'#211b38',fontSize:16,paddingVertical:12}]}/>}
+        {items.length>0&&!visible.length&&<Text style={s.note}>Nenhum texto encontrado com estes filtros.</Text>}
         {!items.length&&!busy&&!failed&&<Text style={s.note}>Seu primeiro texto salvo aparecerá aqui.</Text>}
         {visible.map(item=><Pressable key={item.id} accessibilityRole="button" disabled={dirty||busy}
           onPress={()=>open(item)} style={[s.card,item.id===active?.id&&{borderColor:'#7957F5'}]}>
