@@ -1,3 +1,4 @@
+import wordmark from '../brand/principal.svg'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ArrowUpRight, ArrowDown, ArrowRight, CalendarDays, PenLine, Plus, Menu, X, Smartphone, Share2} from 'lucide-react'
@@ -19,7 +20,7 @@ const faq=[
   ['Como vai funcionar a criação com IA?','A proposta é partir de um objetivo, como divulgar uma coleção, e sugerir pautas, legendas e datas para sua revisão. Essa função ainda está em desenvolvimento.'],
   ['Posso usar sem internet?','Abra o editor online primeiro e aguarde o carregamento. Em navegadores compatíveis, você poderá reabrir o editor e escrever offline. Compartilhar em redes sociais exige conexão.']
 ]
-const logo=<a className="brand" href="#inicio" aria-label="Vyora, início">vyora<span>.</span></a>
+const logo=<a className="brand" href="#inicio" aria-label="Vyora, início"><img src={wordmark} width="110" height="35" alt="vyora."/></a>
 function Site(){
   const [menu,toggle]=useState(false)
   const [choice,choose]=useState(0)
