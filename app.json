@@ -1,1 +1,22 @@
-{"expo":{"name":"VYORA","slug":"vyora","version":"0.1.0","platforms":["android","web"],"android":{"package":"com.vyora.mobile"},"plugins":["expo-router"],"web":{"bundler":"metro","output":"static"}}}
+{
+  "expo": {
+    "name": "VYORA",
+    "slug": "vyora",
+    "version": "0.1.0",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.vyora.mobile"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "icon": "./public/icone.png"
+  }
+}
