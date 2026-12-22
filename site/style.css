@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@source "./main.tsx";
+:root{font-family:"Manrope Variable",sans-serif;color:#191529;background:#fbfaff;scroll-behavior:smooth;scroll-padding-top:30px}
+body{margin:0}button,summary,a{cursor:pointer}a,button{transition:color .2s,transform .2s,background .2s}
+:focus-visible{outline:3px solid #7a59fa;outline-offset:5px}
+.wrap{width:min(1160px,89vw);margin-inline:auto}
+header{height:92px;position:relative;z-index:20}
+.brand{display:inline-block;font-size:40px;letter-spacing:-.095em;font-weight:850;line-height:1;padding-bottom:7px;-webkit-text-stroke:1.5px}
+.brand span,small,.featureButton[aria-expanded=true] svg,article>svg{color:#7047ef}
+nav{display:flex;gap:36px;font-size:14px;font-weight:650}nav a:hover{color:#6740ea}
+.button,.chip{display:inline-flex;gap:12px;align-items:center;border-radius:99px;font-size:14px;font-weight:700;padding:14px 23px;justify-content:center}
+.dark{background:#1e192e;color:white}.button:hover{transform:translateY(-2px);background:#4934a7}
+.violet{background:linear-gradient(115deg,#7957f5,#6034de);color:white;padding:17px 27px;box-shadow:0 6px 18px #6240ce35,inset 0 1px 2px #ffffff50;font-size:16px}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(40px,6vh,95px);padding-bottom:clamp(300px,32vw,550px);background:linear-gradient(#fbfaff,#f3efff)}
+.chip{font-size:12px;font-weight:650;color:#5334ac;padding:8px 15px;border:1px solid #ded4ff;background:#f4efff;gap:9px}
+.chip span{width:7px;height:7px;background:#7b57fa;border-radius:50%;box-shadow:0 0 0 4px #e6deff}
+h1{font-size:clamp(58px,7.6vw,118px);line-height:1.01;letter-spacing:-.081em;font-weight:800;margin:27px auto 24px}
+em{font-style:normal;color:#764def;background:linear-gradient(110deg,#5931cb,#9267ff 60%,#5b33d1);background-clip:text;-webkit-text-fill-color:transparent;padding-right:.08em}
+p,.description{font-size:17px;line-height:1.65;color:#5c566f;letter-spacing:-.015em}
+.hero p{max-width:495px;font-size:clamp(17px,1.4vw,21px);font-weight:500;line-height:1.5}
+.wave{width:100%;position:absolute;bottom:0;left:0;height:clamp(430px,45vw,760px);object-fit:cover;object-position:center 46%;mix-blend-mode:multiply;mask-image:linear-gradient(to bottom,transparent,#000 41%);pointer-events:none}
+.feature,.questions,.devices{padding-block:clamp(70px,9vw,145px)}
+small{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+h2{font-size:clamp(43px,4.75vw,76px);line-height:1.06;letter-spacing:-.072em;font-weight:800;margin:20px 0 36px}
+.featureButton,summary{width:100%;border-top:1px solid #dedbe9;padding:23px 0;text-align:left;font-weight:750;font-size:clamp(16px,1.5vw,21px);letter-spacing:-.035em}
+.description{display:block;margin:13px 20px 0 37px;font-weight:450;font-size:16px}
+.stage{border-radius:40px;display:grid;place-items:center;background:linear-gradient(145deg,#eee9ff,#dad1ff);padding:42px 0;overflow:hidden}
+.stage img{width:min(66%,260px);border:7px solid #242133;border-radius:34px;box-shadow:0 24px 48px #32246238}
+.devices{padding-top:0}article,.plan{padding:clamp(26px,4vw,60px);border-radius:32px;background:#efecfc}
+h3{font-size:32px;font-weight:800;letter-spacing:-.05em;margin:36px 0 10px}
+article .button,.plan .button{margin-top:25px}
+.plan{background:#201935;color:white;align-items:center}.plan p{color:#d0c9e4}.plan small{color:#bcadfe}
+.plan strong{font-size:56px;letter-spacing:-.065em}.plan h2{margin-bottom:16px}
+summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none}summary svg{flex:none}
+details[open] svg{transform:rotate(45deg)}details p{padding-bottom:26px}footer .brand{margin-bottom:26px}footer summary{font-size:16px}
+@media(max-width:767px){
+header{height:76px}.brand{font-size:32px}.dark{padding:12px 17px;font-size:13px}
+nav{display:none}nav.open{display:flex;flex-direction:column;gap:20px;position:absolute;top:72px;width:100%;padding:25px;background:white;border-radius:22px;box-shadow:0 12px 40px #3927701c}
+h1{font-size:clamp(36px,11vw,75px);margin:26px 0 20px;line-height:1.05}
+.hero{padding-top:55px;padding-bottom:300px}.hero p{max-width:350px;font-size:16px}
+.wave{height:375px;object-position:48% 50%}.violet{padding:15px 20px;font-size:14px}.chip{font-size:11px}
+.stage{border-radius:25px;padding-block:28px}.questions{gap:0}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
