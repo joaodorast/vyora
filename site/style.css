@@ -5,8 +5,8 @@ body{margin:0}button,summary,a{cursor:pointer}a,button{transition:color .2s,tran
 :focus-visible{outline:3px solid #7a59fa;outline-offset:5px}
 .wrap{width:min(1160px,89vw);margin-inline:auto}
 header{height:92px;position:relative;z-index:20}
-.brand{display:inline-block;font-size:40px;letter-spacing:-.095em;font-weight:850;line-height:1;padding-bottom:7px;-webkit-text-stroke:1.5px}
-.brand span,small,.featureButton[aria-expanded=true] svg,article>svg{color:#7047ef}
+.brand{display:inline-block;line-height:1}
+small,.featureButton[aria-expanded=true] svg,article>svg{color:#7047ef}
 nav{display:flex;gap:36px;font-size:14px;font-weight:650}nav a:hover{color:#6740ea}
 .button,.chip{display:inline-flex;gap:12px;align-items:center;border-radius:99px;font-size:14px;font-weight:700;padding:14px 23px;justify-content:center}
 .dark{background:#1e192e;color:white}.button:hover{transform:translateY(-2px);background:#4934a7}
@@ -34,7 +34,7 @@ article .button,.plan .button{margin-top:25px}
 summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none}summary svg{flex:none}
 details[open] svg{transform:rotate(45deg)}details p{padding-bottom:26px}footer .brand{margin-bottom:26px}footer summary{font-size:16px}
 @media(max-width:767px){
-header{height:76px}.brand{font-size:32px}.dark{padding:12px 17px;font-size:13px}
+header{height:76px}.brand img{width:86px}.dark{padding:12px 17px;font-size:13px}
 nav{display:none}nav.open{display:flex;flex-direction:column;gap:20px;position:absolute;top:72px;width:100%;padding:25px;background:white;border-radius:22px;box-shadow:0 12px 40px #3927701c}
 h1{font-size:clamp(36px,11vw,75px);margin:26px 0 20px;line-height:1.05}
 .hero{padding-top:55px;padding-bottom:300px}.hero p{max-width:350px;font-size:16px}
