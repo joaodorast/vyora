@@ -34,7 +34,7 @@ def audit(base):
         diff = git("diff-tree", "--no-commit-id", "--root", "--find-renames=100%", "-r", "-z",
                    *([parents[0].decode()] if parents else []), sha)
         changes = diff.rstrip(b"\0").split(b"\0") if diff else []
-        # Uma mudan�a exclusiva de extens�o preserva o mesmo objeto Git.
+        # Uma mudança exclusiva de extensão preserva o mesmo objeto Git.
         parts = iter(changes)
         entries = []
         for meta in parts:
@@ -108,7 +108,7 @@ Base anterior ao projeto — {base or 'nenhuma, repositório inicialmente vazio'
 
 ## Alcance e decisão
 
-A contagem considera caminhos alterados em relação ao primeiro pai, incluindo a raiz. Renomeações contam como exclusão e inclusão. Mesclagens exigem revisão. A análise de assuntos verifica tipo convencional e descrição de pelo menos três palavras. Idioma, precisão técnica e legitimidade exigem leitura humana.
+A contagem considera caminhos alterados em relação ao primeiro pai, incluindo a raiz. Apenas trocas de extensão com conteúdo idêntico contam como um arquivo lógico. Outras renomeações contam como exclusão e inclusão. Mesclagens exigem revisão. A análise de assuntos verifica tipo convencional e descrição de pelo menos três palavras. Idioma, precisão técnica e legitimidade exigem leitura humana.
 
 A busca cobre mensagens, caminhos e versões históricas dos arquivos em HEAD, inclusive arquivos removidos posteriormente. Procura padrões de chaves privadas, tokens, senhas e URLs com credenciais. Não garante ausência de dados pessoais ou segredos em formatos desconhecidos.
 
