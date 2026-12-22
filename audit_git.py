@@ -10,7 +10,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], env=dict(os.environ, GIT_NO_REPLACE_OBJECTS="1"))
 
 secret = re.compile(rb"""-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr]_\w{30,}|github_pat_\w{40,}|AKIA[A-Z0-9]{16}|AIza[\w-]{35}|sk-[\w-]{24,}|eyJ[\w-]+\.[\w-]+\.[\w-]+|://[^/\s:]+:[^/\s@]+@|(?:password|senha|api[_-]?key|secret|token)["']?\s*[:=]\s*(?!re\.compile\()["']?[\w/+.-]{8,}""", re.I)
-subject = re.compile(r"(?:feat|fix|docs|test|ci|chore|build|perf|refactor|style|revert)(?:\([\w./-]+\))?!?: \S+ \S+ .+")
+subject = re.compile(r"(?:feat|fix|design|docs|test|ci|chore|build|perf|refactor|style|revert)(?:\([\w./-]+\))?!?: \S+ \S+ .+")
 trailer = re.compile(rb"^\s*co-authored-by\s*:", re.I | re.M)
 
 def audit(base):
