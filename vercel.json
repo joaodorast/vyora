@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund && npm ci --prefix site --no-audit --no-fund",
+  "buildCommand": "npm run check && npm run build --prefix site && VYORA_WEB_BASE=/app npx expo export -p web --output-dir site/dist/app",
+  "outputDirectory": "site/dist",
+  "trailingSlash": true,
+  "headers": [
+    {"source":"/app/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"}]},
+    {"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"DENY"}]}
+  ]
+}
