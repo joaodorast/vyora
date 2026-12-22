@@ -1,0 +1,13 @@
+import { ScrollViewStyleReset } from 'expo-router/html'
+import type { PropsWithChildren } from 'react'
+
+export default function Html({children}: PropsWithChildren) {
+  return <html lang="pt-BR"><head>
+    <meta charSet="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+    <meta name="theme-color" content="#f7f6fb"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <link rel="manifest" href="./manifest.webmanifest"/>
+    <ScrollViewStyleReset/>
+  </head><body>{children}</body></html>
+}
