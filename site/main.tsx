@@ -1,7 +1,9 @@
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ArrowUpRight, ArrowDown, ArrowRight, CalendarDays, PenLine, Plus, Menu, X, Smartphone, Share2} from 'lucide-react'
-import '@fontsource-variable/manrope/index.css'
+import '@fontsource/manrope/latin-500.css'
+import '@fontsource/manrope/latin-700.css'
+import '@fontsource/manrope/latin-800.css'
 import './style.css'
 
 const links=[['Recursos','recursos'],['Como usar','instalar'],['Plano','plano'],['Dúvidas','duvidas']]
