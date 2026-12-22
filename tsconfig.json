@@ -1,1 +1,1 @@
-{"extends":"expo/tsconfig.base","compilerOptions":{"strict":true,"noEmit":true,"allowImportingTsExtensions":true,"types":["node","react"]},"include":["app/**/*.tsx","src/**/*.ts","src/**/*.tsx","server/**/*.mts","tests/**/*.mts"]}
+{"extends":"expo/tsconfig.base","compilerOptions":{"strict":true,"noEmit":true,"allowImportingTsExtensions":true,"types":["node","react"]},"include":["app.config.ts","app/**/*.tsx","src/**/*.ts","src/**/*.tsx","server/**/*.mts","tests/**/*.mts"]}
