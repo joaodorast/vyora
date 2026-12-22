@@ -1,1 +1,18 @@
-{"name":"VYORA","short_name":"vyora.","lang":"pt-BR","start_url":"./","scope":"./","display":"standalone","background_color":"#f7f6fb","theme_color":"#7957F5"}
+{
+  "name": "VYORA",
+  "short_name": "vyora.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6fb",
+  "theme_color": "#7957F5",
+  "icons": [
+    {
+      "src": "./icone.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
