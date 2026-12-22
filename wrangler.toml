@@ -1,5 +1,5 @@
 name = "vyora-publicacoes"
-main = "server/worker.mjs"
+main = "server/worker.mts"
 compatibility_date = "2026-10-01"
 workers_dev = false
 
