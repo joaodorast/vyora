@@ -1,0 +1,42 @@
+import { PGlite } from '@electric-sql/pglite'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const db=new PGlite()
+const a='11111111-1111-4111-8111-111111111111', b='22222222-2222-4222-8222-222222222222'
+await db.exec("create role service_role; create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); grant usage on schema auth to authenticated; create function auth.uid() returns uuid language sql as $$ select current_setting('app.uid')::uuid $$;")
+await db.exec("insert into auth.users values ('"+a+"'),('"+b+"')")
+await db.exec(readFileSync('supabase/migrations/202612220001_drafts.sql','utf8'))
+await db.exec("set role authenticated; set app.uid='"+a+"'")
+const query=async sql=>(await db.query(sql)).rows
+const [{id}]=await query("insert into drafts(body) values ('texto') returning id")
+await assert.rejects(query("insert into drafts(body) values ('   ')"))
+await assert.rejects(query("update drafts set body='novo'"))
+const update=()=>query("select * from edit_draft('"+id+"',1,'revisado')")
+assert.equal((await update()).length,1)
+assert.equal((await update()).length,0)
+await db.exec("set app.uid='"+b+"'")
+assert.equal((await query("select * from drafts")).length,0)
+assert.equal((await query("select * from edit_draft('"+id+"',2,'indevido')")).length,0)
+assert.equal((await query("delete from drafts returning id")).length,0)
+await db.exec("set role anon")
+await assert.rejects(query("select * from drafts"))
+await db.exec("reset role")
+await db.exec(readFileSync('supabase/migrations/202612220002_schedule.sql','utf8'))
+await db.exec("set role authenticated; set app.uid='"+a+"'")
+const schedule=()=>query("select schedule_draft('"+id+"',2,'2099-01-01','"+b+"') as post")
+const [{post}]=await schedule()
+assert.equal((await schedule())[0].post,post)
+await assert.rejects(query("select * from claim_post()"))
+await db.exec("set app.uid='"+b+"'")
+assert.equal((await query("select * from cancel_post('"+post+"')")).length,0)
+await db.exec("reset role; update scheduled_posts set due_at=now(); set role service_role")
+assert.equal((await query("select * from claim_post()"))[0].body,'revisado')
+assert.equal((await query("select * from claim_post()")).length,0)
+await db.exec("reset role; update scheduled_posts set started_at=now()-interval '20 minutes'; set role service_role")
+assert.equal((await query("select * from claim_post()")).length,0)
+await db.exec("reset role")
+assert.equal((await query("select state from scheduled_posts"))[0].state,'uncertain')
+await db.close()
+console.log("OK: isolamento, revisão, conteúdo, acesso anônimo e fila de publicação")
+
+
