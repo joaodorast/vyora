@@ -8,4 +8,4 @@ crons = ["* * * * *"]
 
 [vars]
 ENABLE_PUBLISH = "false"
-WEB_ORIGIN = "https://joaodorast.github.io"
+WEB_ORIGIN = "https://vyora-kohl.vercel.app"
