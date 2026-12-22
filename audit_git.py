@@ -31,10 +31,21 @@ def audit(base):
         sha = oid.decode()
         msg = git("show", "-s", "--format=%B", sha)
         title = msg.decode("utf8", "replace").partition("\n")[0]
-        diff = git("diff-tree", "--no-commit-id", "--root", "--no-renames", "-r", "-z",
+        diff = git("diff-tree", "--no-commit-id", "--root", "--find-renames=100%", "-r", "-z",
                    *([parents[0].decode()] if parents else []), sha)
         changes = diff.rstrip(b"\0").split(b"\0") if diff else []
-        n = len(changes)//2
+        # Uma mudança exclusiva de extensão preserva o mesmo objeto Git.
+        parts = iter(changes)
+        entries = []
+        for meta in parts:
+            path = next(parts)
+            if meta.split()[-1].startswith(b"R"):
+                new = next(parts)
+                if path.rsplit(b".",1)[0] != new.rsplit(b".",1)[0]:
+                    entries.append((meta,path))
+                path = new
+            entries.append((meta,path))
+        n = len(entries)
         counts[n] += 1
         flags = []
         if n != 1:
@@ -46,7 +57,7 @@ def audit(base):
         if not subject.fullmatch(title):
             flags.append("assunto fora do padrÃ£o")
         risk = bool(secret.search(msg))
-        for meta, path in zip(changes[::2], changes[1::2]):
+        for meta, path in entries:
             _, mode, _, blob, _ = meta.split()
             if secret.search(path) or re.search(rb"(^|/)(\.env(?:\.(?!example$).+)?|[^/]+\.(p12|jks|keystore|p8))$", path, re.I):
                 risk = True
