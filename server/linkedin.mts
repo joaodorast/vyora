@@ -1,12 +1,16 @@
+export type Config={clientId:string,clientSecret:string,redirectUri:string}
+export type Session={author:string,accessToken:string,expiresAt:number}
+type Result={state:'published',remoteId:string}|{state:'failed'|'uncertain',status?:number,remoteId?:never}
+type Send=(url:string,opts:RequestInit)=>Promise<Response>
 // Adaptador exclusivo do servidor. O estado deve residir em armazenamento transacional.
-export function authorize({clientId,redirectUri},state){
+export function authorize({clientId,redirectUri}:Config,state:string){
   if(!clientId || !state || state.length<32 || new URL(redirectUri).protocol!=='https:') throw Error('Configuração OAuth inválida')
   const url=new URL('https://www.linkedin.com/oauth/v2/authorization')
-  url.search=new URLSearchParams({response_type:'code',client_id:clientId,redirect_uri:redirectUri,state,scope:'openid profile w_member_social'})
+  url.search=new URLSearchParams({response_type:'code',client_id:clientId,redirect_uri:redirectUri,state,scope:'openid profile w_member_social'}).toString()
   return url.href
 }
 
-export async function connect(config,{state,code},consume,request=fetch){
+export async function connect(config:Config,{state,code}:{state:string,code:string},consume:(s:string)=>boolean|Promise<boolean>,request:Send=fetch){
   if(!state||!code||!config.clientSecret||!await consume(state)) throw Error('Autorização inválida ou expirada')
   const res=await request('https://www.linkedin.com/oauth/v2/accessToken',{
     method:'POST',redirect:'error',body:new URLSearchParams({grant_type:'authorization_code',code,
@@ -24,12 +28,12 @@ export async function connect(config,{state,code},consume,request=fetch){
   return {author:'urn:li:person:'+sub,name,accessToken:access_token,expiresAt:Date.now()+expires_in*1000}
 }
 
-export async function publish(connection,version,body,image,request=fetch){
+export async function publish(connection:Session,version:string,body:string,image:string|null,request:Send=fetch):Promise<Result>{
   const {author,accessToken,expiresAt}=connection
   if(!accessToken||!(expiresAt>Date.now())||!/^urn:li:person:[\w-]+$/.test(author)) throw Error('Reconecte o perfil')
   if(!/^\d{6}$/.test(version)||!body.trim()||Array.from(body).length>3000) throw Error('Parâmetros inválidos')
   if(image&&!/^urn:li:image:[\w-]+$/.test(image)) throw Error('Imagem inválida')
-  const payload={author,commentary:body,visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',
+  const payload:Record<string,unknown>={author,commentary:body,visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',
     targetEntities:[],thirdPartyDistributionChannels:[]},lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false}
   if(image) payload.content={media:{id:image}}
   try{
