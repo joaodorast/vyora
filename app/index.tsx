@@ -1,9 +1,10 @@
+import {Calendar,displayDay} from '../src/Calendar'
 import {useEffect, useState} from 'react'
-import {KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native'
+import {KeyboardAvoidingView, Platform, Share, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import storage from '@react-native-async-storage/async-storage'
 
-type Draft = {id:string, body:string, updated:number}
+type Draft = {id:string, body:string, updated:number, day?:string}
 const key = 'vyora.drafts.v1'
 const format = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
 
@@ -15,7 +16,15 @@ export default function Studio(){
   const [failed,fail]=useState(false)
   const [confirm,ask]=useState(false)
   const [notice,tell]=useState('Carregando rascunhos…')
-  const dirty=body!==(active?.body??'')
+  const [day,setDay]=useState('')
+  const [picker,showPicker]=useState(false)
+  const [filter,filterBy]=useState('')
+  const [agenda,showAgenda]=useState(false)
+  const [search,find]=useState('')
+  const clean=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  const visible=items.filter(i=>(!filter||filter===i.day)&&clean(i.body).includes(clean(search.trim())))
+  const dates=items.map(i=>i.day||'')
+  const dirty=day!==(active?.day??'')||body!==(active?.body??'')
   const count=Array.from(body).length
   async function load(){
     lock(true)
@@ -33,6 +42,8 @@ export default function Studio(){
   useEffect(()=>{void load()},[])
   function open(item:Draft|null){
     select(item)
+    setDay(item?.day??'')
+    showPicker(false)
     edit(item?.body??'')
     ask(false)
     tell('')
@@ -41,16 +52,26 @@ export default function Studio(){
     if(busy||failed||(!remove&&(!body.trim()||count>3000)))return
     lock(true)
     const now=Date.now()
-    const next={id:active?.id??String(now),body,updated:now}
+    const next={id:active?.id??String(now),body,day,updated:now}
     const rest=items.filter(i=>i.id!==next.id)
     const list=remove?rest:[next,...rest]
     try{
       await storage.setItem(key,JSON.stringify(list))
       setItems(list)
+      filterBy('')
+      find('')
       open(remove?null:next)
       tell(remove?'Rascunho excluído.':'Salvo neste dispositivo.')
     }catch{tell('Falha ao salvar. Confira o espaço disponível e tente novamente.')}
     finally{lock(false)}
+  }
+  async function share(){
+    try{
+      if(Platform.OS==='web'){
+        if(navigator.share) await navigator.share({text:body})
+        else {await navigator.clipboard.writeText(body);tell('Texto copiado.')}
+      }else await Share.share({message:body})
+    }catch(e){if((e as Error).name!=='AbortError') tell('N�o foi poss�vel compartilhar. Selecione o texto para copiar.')}
   }
   function action(label:string,run:()=>void,off=false,primary=false){
     return <Pressable accessibilityRole="button" disabled={off||busy} onPress={run}
@@ -72,6 +93,12 @@ export default function Studio(){
           <View style={s.row}><Text style={[s.note,count>3000&&{color:'#b32345'}]}>{count} / 3.000</Text>
             {action('Salvar rascunho',()=>void persist(),!dirty||!body.trim()||count>3000||failed,true)}</View>
         </View>
+        <View style={s.row}>
+          {action(day?displayDay(day):'Planejar data',()=>{showPicker(!picker);ask(false)},failed)}
+          {action('Compartilhar',()=>void share(),!body.trim())}
+        </View>
+        {picker&&<><Text style={s.note}>A data organiza o calend�rio local. O envio � manual.</Text>
+          <Calendar value={day} dates={dates} onChange={v=>{setDay(v);showPicker(false);tell('')}}/></>}
         <Text accessibilityLiveRegion="polite" style={s.note}>{notice||(dirty?'Alterações ainda não salvas.':'')}</Text>
         {failed&&action('Tentar novamente',()=>void load())}
         <View style={s.row}>
@@ -81,8 +108,9 @@ export default function Studio(){
         </View>
         <Text style={s.section}>Rascunhos · {items.length}</Text>
         {!items.length&&!busy&&!failed&&<Text style={s.note}>Seu primeiro texto salvo aparecerá aqui.</Text>}
-        {items.map(item=><Pressable key={item.id} accessibilityRole="button" disabled={dirty||busy}
+        {visible.map(item=><Pressable key={item.id} accessibilityRole="button" disabled={dirty||busy}
           onPress={()=>open(item)} style={[s.card,item.id===active?.id&&{borderColor:'#7957F5'}]}>
+          {item.day&&<Text style={s.label}>Planejado para {displayDay(item.day)}</Text>}
           <Text numberOfLines={2} style={s.preview}>{item.body}</Text>
           <Text style={s.note}>{format.format(item.updated)}</Text>
         </Pressable>)}
