@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @source "./main.tsx";
-:root{font-family:"Manrope Variable",sans-serif;color:#191529;background:#fbfaff;scroll-behavior:smooth;scroll-padding-top:30px}
+:root{font-family:"Manrope",sans-serif;color:#191529;background:#fbfaff;scroll-behavior:smooth;scroll-padding-top:30px}
 body{margin:0}button,summary,a{cursor:pointer}a,button{transition:color .2s,transform .2s,background .2s}
 :focus-visible{outline:3px solid #7a59fa;outline-offset:5px}
 .wrap{width:min(1160px,89vw);margin-inline:auto}
@@ -18,7 +18,7 @@ h1{font-size:clamp(58px,7.6vw,118px);line-height:1.01;letter-spacing:-.081em;fon
 em{font-style:normal;color:#764def;background:linear-gradient(110deg,#5931cb,#9267ff 60%,#5b33d1);background-clip:text;-webkit-text-fill-color:transparent;padding-right:.08em}
 p,.description{font-size:17px;line-height:1.65;color:#5c566f;letter-spacing:-.015em}
 .hero p{max-width:495px;font-size:clamp(17px,1.4vw,21px);font-weight:500;line-height:1.5}
-.wave{width:100%;position:absolute;bottom:0;left:0;height:clamp(430px,45vw,760px);object-fit:cover;object-position:center 46%;mix-blend-mode:multiply;mask-image:linear-gradient(to bottom,transparent,#000 41%);pointer-events:none}
+.wave{width:100%;position:absolute;bottom:0;left:0;height:clamp(430px,45vw,760px);object-fit:cover;object-position:center 46%;mix-blend-mode:multiply;mask-image:linear-gradient(to bottom,transparent 12%,#000 52%);pointer-events:none}
 .feature,.questions,.devices{padding-block:clamp(70px,9vw,145px)}
 small{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
 h2{font-size:clamp(43px,4.75vw,76px);line-height:1.06;letter-spacing:-.072em;font-weight:800;margin:20px 0 36px}
@@ -42,3 +42,5 @@ h1{font-size:clamp(36px,11vw,75px);margin:26px 0 20px;line-height:1.05}
 .stage{border-radius:25px;padding-block:28px}.questions{gap:0}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+.hero a[href="#recursos"]:not(.chip){background:#ffffffd9;border:1px solid #e1daef;padding:15px 20px;border-radius:99px;backdrop-filter:blur(8px)}
+@media(max-width:480px){.hero .mt-7{gap:10px}.hero a[href="#recursos"]:not(.chip){padding:13px 14px}.hero .violet{padding:14px 17px}}
