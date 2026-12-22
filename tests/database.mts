@@ -7,7 +7,7 @@ await db.exec("create role service_role; create role anon; create role authentic
 await db.exec("insert into auth.users values ('"+a+"'),('"+b+"')")
 await db.exec(readFileSync('supabase/migrations/202612220001_drafts.sql','utf8'))
 await db.exec("set role authenticated; set app.uid='"+a+"'")
-const query=async sql=>(await db.query(sql)).rows
+const query=async (sql:string)=>(await db.query<Record<string,string>>(sql)).rows
 const [{id}]=await query("insert into drafts(body) values ('texto') returning id")
 await assert.rejects(query("insert into drafts(body) values ('   ')"))
 await assert.rejects(query("update drafts set body='novo'"))
@@ -44,7 +44,7 @@ await assert.rejects(query("select * from delivery_profile('"+post+"')"))
 const another=()=>query("select schedule_draft('"+id+"',2,'2099-02-02','"+a+"') as task")
 await assert.rejects(another())
 await db.exec('set role service_role')
-const consume=actor=>query("select * from consume_linkedin('"+ticket+"','"+actor+"')")
+const consume=(actor:string)=>query("select * from consume_linkedin('"+ticket+"','"+actor+"')")
 assert.equal((await consume(b)).length,0)
 assert.equal((await consume(a)).length,1)
 assert.equal((await consume(a)).length,0)
