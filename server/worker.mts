@@ -1,8 +1,15 @@
-import {authorize,connect,publish} from './linkedin.mjs'
+type Runtime={SUPABASE_URL:string,SUPABASE_ANON_KEY:string,SUPABASE_SERVICE_KEY:string,LINKEDIN_ID:string,
+  LINKEDIN_SECRET:string,LINKEDIN_CALLBACK:string,WEB_ORIGIN:string,ENABLE_PUBLISH?:string,VAULT_KEY:string,LINKEDIN_VERSION:string}
+type Job={id:string,owner_id:string,body:string}
+type Profile={author:string,sealed:string,expires_at:string}
+type Calls={claim_post:Job[],delivery_profile:Profile[],finish_post:string[],user:{id:string},begin_linkedin:string,
+  consume_linkedin:string[],link_linkedin:string,unlink_linkedin:null}
+type Rpc=<K extends keyof Calls>(name:K,args?:Record<string,unknown>)=>Promise<Calls[K]>
+import {authorize,connect,publish} from './linkedin.mts'
 
-const encode = s=>new TextEncoder().encode(s)
-const from64 = s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-export async function vault(key,actor,author,value,open=false){
+const encode = (s:string)=>new TextEncoder().encode(s)
+const from64 = (s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+export async function vault(key:string,actor:string,author:string,value:string,open=false){
   const raw=from64(key)
   if(raw.length!==32) throw Error('Chave inválida')
   const secret=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])
@@ -14,7 +21,7 @@ export async function vault(key,actor,author,value,open=false){
   return btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted)))
 }
 
-function database(env,bearer){
+function database(env:Runtime,bearer?:string):Rpc{
   const url=new URL(env.SUPABASE_URL)
   if(url.protocol!=='https:') throw Error('Origem inválida')
   const key=bearer?env.SUPABASE_ANON_KEY:env.SUPABASE_SERVICE_KEY
@@ -29,7 +36,7 @@ function database(env,bearer){
   }
 }
 
-export async function deliver(rpc,env,request=fetch){
+export async function deliver(rpc:Rpc,env:Pick<Runtime,"VAULT_KEY"|"LINKEDIN_VERSION">,request:typeof fetch=fetch){
   const [job]=await rpc('claim_post')
   if(!job) return false
   let outcome='failed',receipt=null
@@ -47,12 +54,12 @@ export async function deliver(rpc,env,request=fetch){
   return true
 }
 
-function reply(data,status=200,origin=''){
+function reply(data:unknown,status=200,origin=''){
   return Response.json(data,{status,headers:{'Cache-Control':'no-store','Access-Control-Allow-Origin':origin,
     'Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin'}})
 }
 export default {
-  async fetch(req,env){
+  async fetch(req:Request,env:Runtime){
     const origin=req.headers.get('Origin')
     if(origin&&origin!==env.WEB_ORIGIN) return reply({},403)
     if(req.method==='OPTIONS') return reply({},200,origin||'')
@@ -88,7 +95,7 @@ export default {
       return reply({},404,origin||'')
     }catch{return reply({error:'Não foi possível concluir a conexão.'},400,origin||'')}
   },
-  async scheduled(event,env){
+  async scheduled(event:unknown,env:Runtime){
     if(env.ENABLE_PUBLISH!=='true') return
     const rpc=database(env)
     for(let i=0;i<5;i++){
