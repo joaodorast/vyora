@@ -1,10 +1,11 @@
+import {Library} from './Library'
 import {useRef,useState} from 'react'
 import {View,Image,Text,TextInput,Pressable,StyleSheet} from 'react-native'
 import {type Brand,s} from './BrandEditor'
 import {type Photo,choosePhoto,transformPhoto} from './photos'
 import {exportArt} from './exportArt'
 
-export default function Art({brand,body,close}:{brand:Brand,body:string,close:()=>void}){
+export default function Art({brand,body,close,scope}:{scope:string,brand:Brand,body:string,close:()=>void}){
   const [title,setTitle]=useState(Array.from(body.trim()||brand.slogan).slice(0,88).join(''))
   const [height,resize]=useState(1080)
   const [photo,select]=useState<Photo|null>(null)
@@ -77,5 +78,9 @@ export default function Art({brand,body,close}:{brand:Brand,body:string,close:()
     {!!feedback&&<Text accessibilityLiveRegion="polite" style={s.note}>{feedback}</Text>}
     <View style={s.row}>{button('Exportar PNG',()=>void work('export'),true,!loaded||(!title.trim()&&!photo))}
       {button('Fechar arte',close)}</View>
+    <Library scope={scope} disabled={busy} design={{title,height,tint,bright,alignment,photo}} apply={p=>{
+      setTitle(p.title);resize(p.height);paint(p.tint);invert(p.bright);align(p.alignment)
+      remember([]);ready(!p.photo||photo?.uri===p.photo.uri);select(p.photo);tell('Projeto aberto.')
+    }}/>
   </View>
 }
