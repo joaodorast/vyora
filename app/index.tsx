@@ -1,3 +1,4 @@
+import {Dock,Overview,type Destination} from '../src/Overview'
 import {Caption,enabled} from '../src/Caption'
 import {Agenda} from '../src/Agenda'
 import {available} from '../src/social'
@@ -23,6 +24,14 @@ export default function Studio(){
 }
 
 function Editor({session}:{session:Session|null}){
+  const [tab,navigate]=useState<Destination>('Criar')
+  function go(next:Destination){
+    if(next==='Perfil'){show('brand');return}
+    find('')
+    filterBy('')
+    showAgenda(next==='Calendário')
+    navigate(next)
+  }
   const [brand,applyBrand]=useState(brandDefaults)
   const [panel,show]=useState<'brand'|'art'|'agenda'|'caption'|null>(null)
   const brandKey='vyora.brand.v1.'+(session?.user.id??'local')
@@ -142,13 +151,16 @@ function Editor({session}:{session:Session|null}){
   }
   return <SafeAreaView style={s.screen}>
     <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.wrap}>
+      <ScrollView key={panel??tab} keyboardShouldPersistTaps="handled" contentContainerStyle={s.wrap}>
         <View style={s.row}><Text style={s.logo}>vyora<Text style={{color:'#7957F5'}}>.</Text></Text>
           <Text style={s.tag}>ESTÚDIO</Text></View>
         <Account session={session} disabled={dirty||busy||!!preview||!!panel}/>
         {panel==='caption'&&<Caption brand={brand} body={body} close={()=>show(null)} apply={v=>{edit(v);ask(false);tell('');show(null)}}/>}
         {panel==='agenda'&&<Agenda draft={active} close={()=>show(null)}/>}
-        {!panel&&<View style={s.row}>
+        {!panel&&tab==='Início'&&action(dirty?'Retomar edição':'Abrir editor',()=>go('Criar'))}
+        {!panel&&tab==='Início'&&<Overview items={items} brand={brand.name}
+          select={v=>{go('Publicações');filterBy(v)}}/>}
+        {!panel&&tab==='Criar'&&<View style={s.row}>
           {session&&enabled&&action('Assistente de legendas',()=>show('caption'),!!preview||failed)}
           {session&&available&&action('Agenda do LinkedIn',()=>show('agenda'),!!preview||dirty||failed)}
           {action('Minha marca',()=>show('brand'),!!preview)}
@@ -157,7 +169,7 @@ function Editor({session}:{session:Session|null}){
         {panel==='brand'&&<BrandEditor brand={brand} storageKey={brandKey} onClose={()=>show(null)}
           onSaved={data=>{applyBrand(data);show(null);tell('Perfil salvo neste aparelho.')}}/>}
         {panel==='art'&&<Art brand={brand} body={body} close={()=>show(null)}/>}
-        {!panel&&<>
+        {!panel&&tab==='Criar'&&<>
         <Text style={s.title}>{active?'Editar rascunho':'Nova publicação'}</Text>
         <Text style={s.note}>{session?'LinkedIn · Rascunhos da conta, envio manual':'LinkedIn · Rascunhos locais, sem publicação automática'}</Text>
         <View style={s.card}>
@@ -197,22 +209,27 @@ function Editor({session}:{session:Session|null}){
             {!session&&action('Importar arquivo',()=>void transferData('import'),dirty)}
           </>}
         </View>}
+        </>}
+        {!panel&&tab!=='Início'&&<>
+        {tab!=='Criar'&&action(dirty?'Retomar edição':'Voltar ao editor',()=>go('Criar'))}
         <View style={s.row}><Text style={s.section}>Rascunhos · {visible.length}</Text>
-          {action('Calendário',()=>showAgenda(!agenda))}</View>
-        {agenda&&<Calendar value={filter} dates={dates} onChange={v=>{filterBy(v);showAgenda(false)}}/>}
+          {tab!=='Calendário'&&action(tab==='Criar'?'Abrir calendário':'Filtrar por data',()=>showAgenda(!agenda))}</View>
+        {agenda&&<Calendar value={filter} dates={dates} onChange={v=>{filterBy(v);showAgenda(tab==='Calendário')}}/>}
         {filter&&action(displayDay(filter)+' · Limpar filtro',()=>filterBy(''))}
         {items.length>0&&<TextInput accessibilityLabel="Buscar rascunhos" placeholder="Buscar por palavra" value={search}
           onChangeText={find} style={[s.card,{color:'#211b38',fontSize:16,paddingVertical:12}]}/>}
         {items.length>0&&!visible.length&&<Text style={s.note}>Nenhum texto encontrado com estes filtros.</Text>}
         {!items.length&&!busy&&!failed&&<Text style={s.note}>Seu primeiro texto salvo aparecerá aqui.</Text>}
         {visible.map(item=><Pressable key={item.id} accessibilityRole="button" disabled={dirty||busy||!!preview}
-          onPress={()=>open(item)} style={[s.card,item.id===active?.id&&{borderColor:'#7957F5'}]}>
+          onPress={()=>{open(item);go('Criar')}} style={[s.card,item.id===active?.id&&{borderColor:'#7957F5'}]}>
           {item.day&&<Text style={s.label}>Planejado para {displayDay(item.day)}</Text>}
           <Text numberOfLines={2} style={s.preview}>{item.body}</Text>
           <Text style={s.note}>{format.format(item.updated)}</Text>
         </Pressable>)}
         </>}
       </ScrollView>
+      {!panel&&<Dock current={tab} go={go} disabled={busy||!!preview||failed}
+        dirty={dirty} create={art=>{go('Criar');if(art)show('art');else open(null)}}/>}
     </KeyboardAvoidingView>
   </SafeAreaView>
 }
