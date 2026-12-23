@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test'
 
 const url='https://vyora-kohl.vercel.app/'
-const download='https://github.com/joaodorast/vyora/releases/download/v0.1.0/vyora-0.1.0.apk'
+const download='https://github.com/joaodorast/vyora/releases/download/v0.2.0/vyora-0.2.0.apk'
 
 for(const enabled of [true,false]){
   test('oferece o APK correto com JavaScript '+(enabled?'ativo':'inativo'),async({browser})=>{
@@ -11,7 +11,7 @@ for(const enabled of [true,false]){
       const link=page.getByRole('link',{name:/Baixar APK/})
       await expect(link).toBeVisible()
       await expect(link).toHaveAttribute('href',download)
-      await expect(page.getByText(/45,9 MB/)).toBeVisible()
+      await expect(page.getByText(/46,9 MB/)).toBeVisible()
       if(!enabled) await expect(page.getByRole('link',{name:/SHA-256/})).toBeVisible()
     }finally{await page.close()}
   })
