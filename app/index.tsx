@@ -1,3 +1,5 @@
+import {Agenda} from '../src/Agenda'
+import {available} from '../src/social'
 import {BrandEditor,brandDefaults,readBrand} from '../src/BrandEditor'
 import Art from '../src/Art'
 import {Calendar,displayDay} from '../src/Calendar'
@@ -21,7 +23,7 @@ export default function Studio(){
 
 function Editor({session}:{session:Session|null}){
   const [brand,applyBrand]=useState(brandDefaults)
-  const [panel,show]=useState<'brand'|'art'|null>(null)
+  const [panel,show]=useState<'brand'|'art'|'agenda'|null>(null)
   const brandKey='vyora.brand.v1.'+(session?.user.id??'local')
   useEffect(()=>{
     let live=true
@@ -143,7 +145,9 @@ function Editor({session}:{session:Session|null}){
         <View style={s.row}><Text style={s.logo}>vyora<Text style={{color:'#7957F5'}}>.</Text></Text>
           <Text style={s.tag}>ESTÚDIO</Text></View>
         <Account session={session} disabled={dirty||busy||!!preview||!!panel}/>
+        {panel==='agenda'&&<Agenda draft={active} close={()=>show(null)}/>}
         {!panel&&<View style={s.row}>
+          {session&&available&&action('Agenda do LinkedIn',()=>show('agenda'),!!preview||dirty||failed)}
           {action('Minha marca',()=>show('brand'),!!preview)}
           {action('Criar arte',()=>show('art'),!!preview,true)}
         </View>}
