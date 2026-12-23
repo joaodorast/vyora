@@ -35,3 +35,18 @@ class Auditoria(unittest.TestCase):
                     self.assertIn(f"| {label} | 1 |", report)
             finally:
                 os.chdir(anterior)
+
+class MetasDeEntrega(unittest.TestCase):
+    def test_minimos_simultaneos(self):
+        from audit_git import meets_minimum
+        self.assertFalse(meets_minimum(5999,1000))
+        self.assertFalse(meets_minimum(6000,999))
+        self.assertFalse(meets_minimum(5400,1200))
+        self.assertTrue(meets_minimum(6000,1000))
+
+    def test_escopo_de_animacao(self):
+        from audit_git import is_motion
+        self.assertTrue(is_motion(b"site/silk.vert","feat(ondas): mudar geometria das dobras"))
+        self.assertTrue(is_motion(b"site/style.css","design(site): animar entradas no site"))
+        self.assertFalse(is_motion(b"site/main.tsx","feat(site): incluir download do APK"))
+        self.assertFalse(is_motion(b"README.md","docs: explicar animação WebGL"))
