@@ -1,5 +1,12 @@
 // Somente o shell público do editor. Nunca armazenar respostas da API ou dados de conta.
-const cacheName = 'vyora-editor-v1'
+const prefix = 'vyora-editor-'
+const version = new URL(self.location.href).searchParams.get('v')
+const cacheName = prefix + (/^[a-f0-9]{1,64}$/.test(version||'') ? version : 'base')
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys
+    .filter(key=>key.startsWith(prefix)&&key!==cacheName)
+    .map(key=>caches.delete(key)))))
+})
 const root = new URL('./', self.registration.scope)
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
