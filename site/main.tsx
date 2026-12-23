@@ -2,7 +2,7 @@ import {Wave} from './Wave'
 import wordmark from '../brand/principal.svg'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowUpRight, ArrowDown, Download, ArrowRight, CalendarDays, PenLine, Plus, Menu, X, Smartphone, Share2} from 'lucide-react'
+import {ArrowUpRight, ArrowDown, Download, ArrowRight, CalendarDays, PenLine, Plus, Menu, X, Smartphone, Share2, Palette} from 'lucide-react'
 import '@fontsource/manrope/latin-500.css'
 import '@fontsource/manrope/latin-700.css'
 import '@fontsource/manrope/latin-800.css'
@@ -12,10 +12,11 @@ const links=[['Recursos','recursos'],['Como usar','instalar'],['Plano','plano'],
 const features=[
   {name:'Escreva no seu ritmo',icon:PenLine,image:'editor',text:'Comece com uma frase e volte quando quiser. Encontre cada rascunho por uma palavra, mesmo sem lembrar dos acentos.'},
   {name:'Veja o mês inteiro',icon:CalendarDays,image:'agenda',text:'Escolha uma data para cada ideia. Os pontos no calendário mostram os dias com conteúdo planejado. Toque em um deles para ver os textos.'},
+  {name:'Crie com a sua marca',icon:Palette,image:'arte',text:'Escolha a foto, aplique o logotipo e ajuste a chamada. Exporte um PNG quadrado, em retrato ou no formato de story.'},
   {name:'Compartilhe quando quiser',icon:Share2,image:'editor',text:'Revise o texto e abra o menu de compartilhamento do celular. Se o navegador não tiver esse recurso, copie o texto e cole na rede de sua escolha.'}
 ]
 const faq=[
-  ['Onde ficam meus rascunhos?','No navegador ou no aplicativo que você usou para escrever. Eles ainda não sincronizam entre aparelhos. Limpar os dados do navegador ou desinstalar o app apaga os textos. Guarde uma cópia do que for importante.'],
+  ['Onde ficam meus rascunhos?','No navegador ou no aplicativo que você usou para escrever. Eles ainda não sincronizam entre aparelhos. Limpar os dados do navegador ou desinstalar o app apaga os textos. Use Cópia de segurança para exportar os rascunhos e importar o arquivo em outro aparelho.'],
   ['A data no calendário publica meu texto?','A data serve para organizar a sua pauta. Hoje você confirma o envio manualmente. A publicação automática no LinkedIn ainda depende da validação com uma conta autorizada.'],
   ['Preciso de cartão para começar?','Não. O editor local está aberto para testes sem cadastro ou cobrança. O plano comercial ainda não está disponível.'],
   ['Como vai funcionar a criação com IA?','A proposta é partir de um objetivo, como divulgar uma coleção, e sugerir pautas, legendas e datas para sua revisão. Essa função ainda está em desenvolvimento.'],
@@ -76,7 +77,7 @@ function Site(){
       </section>
     </main>
     <footer className="wrap py-10 border-t border-black/10">{logo}
-      <details><summary>Privacidade <Plus size={18}/></summary><p>O editor salva os rascunhos no dispositivo. Textos do navegador e do APK ficam separados, mesmo no mesmo celular. Compartilhar um texto o envia ao destino que você escolher. A hospedagem processa dados técnicos de acesso. Para apagar um rascunho, abra o texto e confirme a exclusão.</p></details>
+      <details><summary>Privacidade <Plus size={18}/></summary><p>O editor salva os rascunhos no dispositivo. Textos do navegador e do APK ficam separados, mesmo no mesmo celular. A marca fica no aparelho. O arquivo de backup contém os textos em formato legível. Guarde-o em local seguro. Compartilhar um texto o envia ao destino que você escolher. A hospedagem processa dados técnicos de acesso. Para apagar um rascunho, abra o texto e confirme a exclusão.</p></details>
       <details><summary>Termos de uso <Plus size={18}/></summary><p>Esta versão de testes é gratuita. Use apenas conteúdo que você tenha direito de publicar. Revise o material antes de compartilhá-lo e mantenha cópias dos rascunhos. Os recursos em desenvolvimento podem mudar.</p></details>
     </footer>
   </>
