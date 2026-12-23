@@ -58,11 +58,11 @@ function Site(){
           <article><Smartphone/><h3>iPhone</h3><p>Abra o estúdio no Safari. Toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p><a className="button dark" href="/app/">Abrir no navegador <ArrowUpRight size={17}/></a></article>
           <article><Smartphone/><h3>Android</h3>
             <p>Instale a versão de testes em celulares ARM com Android 7 ou superior. O editor funciona sem Expo Go.</p>
-            <a className="button dark" href="https://github.com/joaodorast/vyora/releases/download/v0.1.0/vyora-0.1.0.apk">Baixar APK <Download size={17}/></a>
-            <span className="block text-sm mt-4 text-slate-600">Versão 0.1.0 · 45,9 MB · Assinado</span>
+            <a className="button dark" href="https://github.com/joaodorast/vyora/releases/download/v0.2.0/vyora-0.2.0.apk">Baixar APK <Download size={17}/></a>
+            <span className="block text-sm mt-4 text-slate-600">Versão 0.2.0 · 46,9 MB · Assinado</span>
             <details className="mt-4"><summary>Como instalar? <Plus size={18}/></summary>
               <p>Abra o arquivo baixado. Se o Android solicitar permissão para instalar pelo navegador, autorize apenas a fonte usada para este download e desative a permissão depois. Confira o nome VYORA e o pacote com.vyora.mobile.</p>
-              <a className="underline underline-offset-4" href="https://github.com/joaodorast/vyora/releases/tag/v0.1.0">Conferir integridade e notas da versão</a>
+              <a className="underline underline-offset-4" href="https://github.com/joaodorast/vyora/releases/tag/v0.2.0">Conferir integridade e notas da versão</a>
             </details>
           </article>
         </div>
