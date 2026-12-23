@@ -1,6 +1,6 @@
 # vyora.
 
-[Site](https://vyora-kohl.vercel.app/) · [Editor web](https://vyora-kohl.vercel.app/app/) · [Android 0.1.0](https://github.com/joaodorast/vyora/releases/tag/v0.1.0)
+[Site](https://vyora-kohl.vercel.app/) · [Editor web](https://vyora-kohl.vercel.app/app/) · [Android 0.2.0](https://github.com/joaodorast/vyora/releases/tag/v0.2.0)
 
 ## Versão de testes
 
