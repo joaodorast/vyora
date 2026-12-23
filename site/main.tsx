@@ -1,7 +1,7 @@
 import wordmark from '../brand/principal.svg'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowUpRight, ArrowDown, ArrowRight, CalendarDays, PenLine, Plus, Menu, X, Smartphone, Share2} from 'lucide-react'
+import {ArrowUpRight, ArrowDown, Download, ArrowRight, CalendarDays, PenLine, Plus, Menu, X, Smartphone, Share2} from 'lucide-react'
 import '@fontsource/manrope/latin-500.css'
 import '@fontsource/manrope/latin-700.css'
 import '@fontsource/manrope/latin-800.css'
@@ -54,7 +54,15 @@ function Site(){
         <small>02 / Acesso</small><h2>Seu estúdio de bolso.</h2>
         <div className="grid md:grid-cols-2 gap-5">
           <article><Smartphone/><h3>iPhone</h3><p>Abra o estúdio no Safari. Toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p><a className="button dark" href="/app/">Abrir no navegador <ArrowUpRight size={17}/></a></article>
-          <article><Smartphone/><h3>Android</h3><p>Abra o estúdio no Chrome e use a opção “Adicionar à tela inicial” para acessar seus textos com um toque.</p><a className="button dark" href="/app/">Abrir no Android <ArrowUpRight size={17}/></a></article>
+          <article><Smartphone/><h3>Android</h3>
+            <p>Instale a versão de testes em celulares ARM com Android 7 ou superior. O editor funciona sem Expo Go.</p>
+            <a className="button dark" href="https://github.com/joaodorast/vyora/releases/download/v0.1.0/vyora-0.1.0.apk">Baixar APK <Download size={17}/></a>
+            <span className="block text-sm mt-4 text-slate-600">Versão 0.1.0 · 45,9 MB · Assinado</span>
+            <details className="mt-4"><summary>Como instalar? <Plus size={18}/></summary>
+              <p>Abra o arquivo baixado. Se o Android solicitar permissão para instalar pelo navegador, autorize apenas a fonte usada para este download e desative a permissão depois. Confira o nome VYORA e o pacote com.vyora.mobile.</p>
+              <a className="underline underline-offset-4" href="https://github.com/joaodorast/vyora/releases/tag/v0.1.0">Conferir integridade e notas da versão</a>
+            </details>
+          </article>
         </div>
       </section>
       <section id="plano" className="wrap plan grid md:grid-cols-2 gap-8">
@@ -67,7 +75,7 @@ function Site(){
       </section>
     </main>
     <footer className="wrap py-10 border-t border-black/10">{logo}
-      <details><summary>Privacidade <Plus size={18}/></summary><p>O editor salva os rascunhos no dispositivo. Compartilhar um texto o envia ao destino que você escolher. A hospedagem processa dados técnicos de acesso. Para apagar um rascunho, abra o texto e confirme a exclusão.</p></details>
+      <details><summary>Privacidade <Plus size={18}/></summary><p>O editor salva os rascunhos no dispositivo. Textos do navegador e do APK ficam separados, mesmo no mesmo celular. Compartilhar um texto o envia ao destino que você escolher. A hospedagem processa dados técnicos de acesso. Para apagar um rascunho, abra o texto e confirme a exclusão.</p></details>
       <details><summary>Termos de uso <Plus size={18}/></summary><p>Esta versão de testes é gratuita. Use apenas conteúdo que você tenha direito de publicar. Revise o material antes de compartilhá-lo e mantenha cópias dos rascunhos. Os recursos em desenvolvimento podem mudar.</p></details>
     </footer>
   </>
