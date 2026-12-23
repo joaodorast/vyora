@@ -168,7 +168,7 @@ function Editor({session}:{session:Session|null}){
         </View>}
         {panel==='brand'&&<BrandEditor brand={brand} storageKey={brandKey} onClose={()=>show(null)}
           onSaved={data=>{applyBrand(data);show(null);tell('Perfil salvo neste aparelho.')}}/>}
-        {panel==='art'&&<Art brand={brand} body={body} close={()=>show(null)}/>}
+        {panel==='art'&&<Art scope={brandKey} brand={brand} body={body} close={()=>show(null)}/>}
         {!panel&&tab==='Criar'&&<>
         <Text style={s.title}>{active?'Editar rascunho':'Nova publicação'}</Text>
         <Text style={s.note}>{session?'LinkedIn · Rascunhos da conta, envio manual':'LinkedIn · Rascunhos locais, sem publicação automática'}</Text>
