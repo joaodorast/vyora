@@ -1,8 +1,9 @@
-type Runtime={SUPABASE_URL:string,SUPABASE_ANON_KEY:string,SUPABASE_SERVICE_KEY:string,LINKEDIN_ID:string,
+import {suggest} from './caption.mts'
+type Runtime={GEMINI_KEY?:string,GEMINI_MODEL?:string,SUPABASE_URL:string,SUPABASE_ANON_KEY:string,SUPABASE_SERVICE_KEY:string,LINKEDIN_ID:string,
   LINKEDIN_SECRET:string,LINKEDIN_CALLBACK:string,WEB_ORIGIN:string,ENABLE_PUBLISH?:string,VAULT_KEY:string,LINKEDIN_VERSION:string}
 type Job={id:string,owner_id:string,body:string}
 type Profile={author:string,sealed:string,expires_at:string}
-type Calls={claim_post:Job[],delivery_profile:Profile[],finish_post:string[],user:{id:string},begin_linkedin:string,
+type Calls={reserve_caption:boolean,claim_post:Job[],delivery_profile:Profile[],finish_post:string[],user:{id:string},begin_linkedin:string,
   consume_linkedin:string[],link_linkedin:string,unlink_linkedin:null}
 type Rpc=<K extends keyof Calls>(name:K,args?:Record<string,unknown>)=>Promise<Calls[K]>
 import {authorize,connect,publish} from './linkedin.mts'
@@ -73,6 +74,23 @@ export default {
       const {id:actor}=await user('user')
       if(!actor) return reply({},401,origin||'')
       const path=new URL(req.url).pathname
+      if(path==='/caption'){
+        if(!env.GEMINI_KEY||!env.GEMINI_MODEL)return reply({},503,origin||'')
+        if(!req.body||!req.headers.get('content-type')?.startsWith('application/json'))return reply({},400,origin||'')
+        const reader=req.body.getReader()
+        const decoder=new TextDecoder()
+        let size=0,raw=''
+        while(true){
+          const {done,value}=await reader.read()
+          if(done)break
+          size+=value.length
+          if(size>20000){await reader.cancel();return reply({},413,origin||'')}
+          raw+=decoder.decode(value,{stream:true})
+        }
+        const {brief}=JSON.parse(raw+decoder.decode())
+        const result=await suggest(brief,env.GEMINI_MODEL,env.GEMINI_KEY,()=>admin('reserve_caption',{actor}))
+        return reply({text:result.text},result.status,origin||'')
+      }
       if(path==='/linkedin/start'){
         const state=await user('begin_linkedin')
         return reply({url:authorize(config,state)},200,origin||'')
