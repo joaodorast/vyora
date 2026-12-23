@@ -1,3 +1,4 @@
+import {Wave} from './Wave'
 import wordmark from '../brand/principal.svg'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -40,7 +41,7 @@ function Site(){
           <div className="flex items-center justify-center gap-6 mt-7 flex-wrap"><a className="button violet" href="/app/">Começar grátis <ArrowUpRight size={20}/></a>
           <a className="flex items-center gap-2 font-bold text-sm" href="#recursos">Ver recursos <ArrowDown size={16}/></a></div>
         </div>
-        <img className="wave" src="/onda.webp" alt="" width="1536" height="1024" fetchPriority="high"/>
+        <Wave/>
       </section>
       <section className="wrap feature grid md:grid-cols-2 items-center gap-10" id="recursos">
         <div><small>01 / Estúdio</small><h2>Da primeira ideia à publicação.</h2>
