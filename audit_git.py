@@ -13,6 +13,20 @@ secret = re.compile(rb"""-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr]_\
 subject = re.compile(r"(?:feat|fix|design|docs|test|ci|chore|build|perf|refactor|style|revert)(?:\([\w./-]+\))?!?: \S+ \S+ .+")
 trailer = re.compile(rb"^\s*co-authored-by\s*:", re.I | re.M)
 
+PROJECT_MINIMUM = 6000
+MOTION_MINIMUM = 1000
+MOTION_PATHS = {b"site/silk.vert", b"site/silk.frag", b"site/silk.ts", b"site/Wave.tsx", b"site/wave.spec.ts"}
+
+def is_motion(path, title):
+    # Arquivos compartilhados exigem uma descrição explícita do efeito.
+    if path in MOTION_PATHS:
+        return True
+    return path in {b"site/main.tsx", b"site/style.css"} and bool(
+        re.search(r"animar entradas|cena tridimensional|animação|webgl", title, re.I))
+
+def meets_minimum(project, motion):
+    return project >= PROJECT_MINIMUM and motion >= MOTION_MINIMUM
+
 def audit(base):
     if git("rev-parse", "--is-shallow-repository").strip() != b"false":
         raise SystemExit("Obtenha o histórico completo antes da auditoria.")
@@ -26,6 +40,7 @@ def audit(base):
     integrity = subprocess.run(["git", "fsck", "--full", "--strict"], capture_output=True).returncode
     counts, issues, seen = Counter(), [], set()
     eligible = 0
+    motion = []
     for row in git("rev-list", "--parents", head).splitlines():
         oid, *parents = row.split()
         sha = oid.decode()
@@ -75,9 +90,11 @@ def audit(base):
             issues.append(f"- {sha} — {n} arquivo(s), " + ", ".join(flags))
         elif oid not in previous:
             eligible += 1
+            if is_motion(entries[0][1], title):
+                motion.append(sha)
     if git("rev-parse", "HEAD").decode().strip() != head or sum(counts.values()) != total:
         raise SystemExit("Histórico alterado durante a execução. Repita a auditoria.")
-    status = "REQUISITO NÃO CUMPRIDO" if eligible < 5400 or integrity or issues else "REVISÃO HUMANA PENDENTE"
+    status = "REQUISITO NÃO CUMPRIDO" if not meets_minimum(eligible, len(motion)) or integrity or issues else "REVISÃO HUMANA PENDENTE"
     return f"""# VYORA | Auditoria Git
 
 **{status}**
@@ -92,8 +109,11 @@ Base anterior ao projeto — {base or 'nenhuma, repositório inicialmente vazio'
 | Preexistentes | {len(previous)} |
 | Produzidos desde a base | {total-len(previous)} |
 | Candidatos após verificações automáticas | {eligible} |
-| Mínimo exigido | 5.400 |
-| Faltam pelo menos | {max(0,5400-eligible)} |
+| Mínimo exigido | 6.000 |
+| Déficit antes da revisão | {max(0,PROJECT_MINIMUM-eligible)} |
+| Commits da animação incluídos no total | {len(motion)} |
+| Mínimo da animação | 1.000 |
+| Déficit da animação | {max(0,MOTION_MINIMUM-len(motion))} |
 | Commits vazios | {counts[0]} |
 | Um arquivo | {counts[1]} |
 | Mais de um arquivo | {total-counts[0]-counts[1]} |
@@ -101,6 +121,12 @@ Base anterior ao projeto — {base or 'nenhuma, repositório inicialmente vazio'
 | Assuntos fora do padrão | {sum('assunto fora' in i for i in issues)} |
 | Possíveis segredos | {sum('possível segredo' in i for i in issues)} |
 | git fsck --full --strict | {'falhou' if integrity else 'aprovado'} |
+
+## Animação do site
+
+O subconjunto inclui os módulos da onda, os shaders, os testes e as alterações de integração e estilo identificadas pelo assunto. Os dois mínimos são simultâneos. A animação conta uma única vez no total. A atribuição é uma triagem para revisão técnica.
+
+{chr(10).join("- " + commit for commit in motion) or "Nenhuma alteração identificada."}
 
 ## Ocorrências por commit
 
@@ -112,7 +138,7 @@ A contagem considera caminhos alterados em relação ao primeiro pai, incluindo 
 
 A busca cobre mensagens, caminhos e versões históricas dos arquivos em HEAD, inclusive arquivos removidos posteriormente. Procura padrões de chaves privadas, tokens, senhas e URLs com credenciais. Não garante ausência de dados pessoais ou segredos em formatos desconhecidos.
 
-A meta depende de mudanças reais durante o desenvolvimento da V1. Se houver menos de 5.400 mudanças justificáveis, dividir trabalho artificialmente ou criar alterações sem finalidade violaria a cláusula 36. O relatório não autoriza a entrega nessa situação.
+A meta depende de mudanças reais durante o desenvolvimento da V1. Se houver menos de 6.000 mudanças justificáveis, dividir trabalho artificialmente ou criar alterações sem finalidade violaria a cláusula 36. O relatório não autoriza a entrega nessa situação.
 """, status
 
 if __name__ == "__main__":
