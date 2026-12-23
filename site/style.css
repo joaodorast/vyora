@@ -44,3 +44,19 @@ h1{font-size:clamp(36px,11vw,75px);margin:26px 0 20px;line-height:1.05}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 .hero a[href="#recursos"]:not(.chip){background:#ffffffd9;border:1px solid #e1daef;padding:15px 20px;border-radius:99px;backdrop-filter:blur(8px)}
 @media(max-width:480px){.hero .mt-7{gap:10px}.hero a[href="#recursos"]:not(.chip){padding:13px 14px}.hero .violet{padding:14px 17px}}
+.wave canvas,.wave .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .55s}
+.wave .silk,.wave .hiddenPoster{opacity:0}
+.wave .silk.active{opacity:1}
+.motionControl{position:absolute;right:5vw;bottom:25px;z-index:12;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffffeb;border:1px solid #e2ddfb;box-shadow:0 5px 20px #25105d17}
+.motionControl:hover{transform:scale(1.08)}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .hero .chip,.hero h1,.hero p,.hero .mt-7{animation:arrive .7s cubic-bezier(.2,.7,.2,1) both}
+  .hero h1{animation-delay:.07s}.hero p{animation-delay:.14s}.hero .mt-7{animation-delay:.21s}
+  .description,details[open] p{animation:arrive .35s ease-out}
+  .stage img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .stage:hover img{transform:perspective(1100px) rotateY(-6deg) rotateX(3deg) scale(1.035)}
+  @supports(animation-timeline:view()){
+    .feature,.devices,.plan,.questions{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 26%}
+  }
+}
