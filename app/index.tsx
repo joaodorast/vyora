@@ -1,3 +1,5 @@
+import {BrandEditor,brandDefaults,readBrand} from '../src/BrandEditor'
+import Art from '../src/Art'
 import {Calendar,displayDay} from '../src/Calendar'
 import {useEffect, useState} from 'react'
 import {KeyboardAvoidingView, Platform, Share, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native'
@@ -18,6 +20,15 @@ export default function Studio(){
 }
 
 function Editor({session}:{session:Session|null}){
+  const [brand,applyBrand]=useState(brandDefaults)
+  const [panel,show]=useState<'brand'|'art'|null>(null)
+  const brandKey='vyora.brand.v1.'+(session?.user.id??'local')
+  useEffect(()=>{
+    let live=true
+    storage.getItem(brandKey).then(raw=>{if(live)applyBrand(readBrand(raw))})
+      .catch(()=>{if(live)tell('Não foi possível abrir o perfil da marca.')})
+    return ()=>{live=false}
+  },[brandKey])
   const [conflict,markConflict]=useState(false)
   const [preview,previewImport]=useState<Draft[]|null>(null)
   const [transfer,showTransfer]=useState(false)
@@ -131,7 +142,15 @@ function Editor({session}:{session:Session|null}){
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.wrap}>
         <View style={s.row}><Text style={s.logo}>vyora<Text style={{color:'#7957F5'}}>.</Text></Text>
           <Text style={s.tag}>ESTÚDIO</Text></View>
-        <Account session={session} disabled={dirty||busy||!!preview}/>
+        <Account session={session} disabled={dirty||busy||!!preview||!!panel}/>
+        {!panel&&<View style={s.row}>
+          {action('Minha marca',()=>show('brand'),!!preview)}
+          {action('Criar arte',()=>show('art'),!!preview,true)}
+        </View>}
+        {panel==='brand'&&<BrandEditor brand={brand} storageKey={brandKey} onClose={()=>show(null)}
+          onSaved={data=>{applyBrand(data);show(null);tell('Perfil salvo neste aparelho.')}}/>}
+        {panel==='art'&&<Art brand={brand} body={body} close={()=>show(null)}/>}
+        {!panel&&<>
         <Text style={s.title}>{active?'Editar rascunho':'Nova publicação'}</Text>
         <Text style={s.note}>{session?'LinkedIn · Rascunhos da conta, envio manual':'LinkedIn · Rascunhos locais, sem publicação automática'}</Text>
         <View style={s.card}>
@@ -185,6 +204,7 @@ function Editor({session}:{session:Session|null}){
           <Text numberOfLines={2} style={s.preview}>{item.body}</Text>
           <Text style={s.note}>{format.format(item.updated)}</Text>
         </Pressable>)}
+        </>}
       </ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>
